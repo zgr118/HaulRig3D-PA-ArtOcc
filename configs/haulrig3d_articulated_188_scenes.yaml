@@ -1,0 +1,3293 @@
+# HaulRig3D native Scania collection plan with a physical articulated fifth wheel.
+schema: haulrig3d_scene_plan_v1
+batch_id: haulrig3d_articulated_188
+seed: 42
+frames: 200
+fps: 10
+traffic_level: high_traffic
+excluded_vehicles:
+  - vehicle.nissan.patrol
+  - vehicle.kia.niro
+  - vehicle.tesla.model3
+  - vehicle.yamaha.yzf
+  - vehicle.kawasaki.ninja
+  - vehicle.harley-davidson.low_rider
+  - vehicle.vespa.zx125
+  - vehicle.bh.crossbike
+  - vehicle.gazelle.omafiets
+  - vehicle.diamondback.century
+split_policy:
+  unit: entire_candidate_map
+  target_fraction:
+    train: 0.7
+    val: 0.1
+    test: 0.2
+  map_assignments:
+    Town04_Opt: train
+    Town03_Opt: train
+    Town05_Opt: val
+    Town07_Opt: test
+    Town06_Opt: test
+  status: Multi-map training with full-map validation and test holdouts. Sites of unbound scenes are candidates for a survey.
+    Moving a scene to another map requires a new assignment and a fresh split/overlap check.
+scene_binding:
+  native: Native A01 handler reuses the named route recipe; every newly captured scene still requires verification.
+  pending: A candidate map identifies a survey target only. Pending rows have no capture handler; do not label a generic route
+    as the assigned scene.
+targets:
+  regular: 160
+  longtail: 28
+weather_scene_counts:
+  regular:
+    day_clear: 48
+    day_overcast: 32
+    dawn_dusk: 24
+    day_rain_wet: 16
+    day_fog: 8
+    night_dry: 24
+    night_rain_wet: 8
+  longtail:
+    day_clear: 8
+    day_overcast: 6
+    dawn_dusk: 4
+    day_rain_wet: 3
+    day_fog: 2
+    night_dry: 4
+    night_rain_wet: 1
+family_definitions:
+  R01:
+    name: 主线巡航与道路结构
+    target: 24
+  R02:
+    name: 纵向跟驰与拥堵
+    target: 24
+  R03:
+    name: 主线变道与侧方交互
+    target: 22
+  R04:
+    name: 匝道与互通汇分流
+    target: 20
+  R05:
+    name: 施工区与静态障碍
+    target: 20
+  R06:
+    name: 车头近场与长车体遮挡
+    target: 24
+  R07:
+    name: 纵坡桥隧与视野过渡
+    target: 14
+  R08:
+    name: 收费站、服务区与物流园
+    target: 12
+  L01:
+    name: 遮挡解除后显露异常静止目标
+    target: 8
+  L02:
+    name: 大型车辆遮挡弱势交通参与者
+    target: 6
+  L03:
+    name: 低矮异形物流掉落物
+    target: 6
+  L04:
+    name: 反常占道与施工布设
+    target: 4
+  L05:
+    name: 外观与三维占据不一致
+    target: 4
+traffic_density_plan:
+  source: 'data_collection/config/traffic/default.yaml: levels.high_traffic'
+  vehicles_per_road_km: 16
+  walkers_per_road_km: 8
+  max_vehicle_spawn_num: 128
+  max_walker_spawn_num: 64
+  note: 按地图道路长度计算生成数量；上限和可用出生点会限制实际车辆数，不代表自车附近的实测密度。
+vehicle_mix_policy:
+  blueprint_groups:
+    heavy_freight:
+      - vehicle.carlacola.actors
+    light_freight:
+      - vehicle.sprinter.mercedes
+    passenger:
+      - vehicle.ue4.audi.tt
+      - vehicle.ue4.ford.crown
+      - vehicle.dodge.charger
+      - vehicle.ue4.ford.mustang
+      - vehicle.ue4.chevrolet.impala
+      - vehicle.ue4.mercedes.ccc
+      - vehicle.mini.cooper
+      - vehicle.lincoln.mkz
+  local_coverage_note: 另记录自车局部 ROI 中的车型和数量；全地图货运比例不能替代事件附近的货车覆盖。
+vehicle_mix_profiles:
+  logistics_enhanced:
+    freight_target_ratio: 0.5
+    group_target_ratios:
+      heavy_freight: 0.35
+      light_freight: 0.15
+      passenger: 0.5
+    purpose: 增强跟驰、并行遮挡、合流、超越、队列和物流接驳中的货运车辆。
+  logistics_general:
+    freight_target_ratio: 0.35
+    group_target_ratios:
+      heavy_freight: 0.25
+      light_freight: 0.1
+      passenger: 0.65
+    purpose: 一般主路、匝道与道路设施场景，保留小客车交互多样性。
+  target_visibility_priority:
+    freight_target_ratio: 0.25
+    group_target_ratios:
+      heavy_freight: 0.15
+      light_freight: 0.1
+      passenger: 0.75
+    purpose: 施工、低矮障碍和窄弯场景，避免大量卡车持续遮挡关键观察目标。
+  map_restricted_light_freight:
+    freight_target_ratio: 0.2
+    group_target_ratios:
+      heavy_freight: 0.0
+      light_freight: 0.2
+      passenger: 0.8
+    purpose: Town07 沿用 no_truck_maps 限制，仅增加 Sprinter 轻型货车；不声称具备重卡背景覆盖。
+weather_profiles:
+  day_clear:
+    name: 日间晴朗
+    weather_parameters:
+      cloudiness: 10.0
+      precipitation: 0.0
+      precipitation_deposits: 0.0
+      wind_intensity: 10.0
+      sun_altitude_angle: 55.0
+      fog_density: 0.0
+      fog_distance: 0.0
+      wetness: 0.0
+      sun_azimuth_angle: 180.0
+      fog_falloff: 1.0
+      scattering_intensity: 1.0
+      mie_scattering_scale: 0.03
+      rayleigh_scattering_scale: 0.0331
+      dust_storm: 0.0
+    light_settings:
+      ego_vehicle_light_flags:
+        - Position
+      background_vehicle_light_flags:
+        - Position
+      street_and_building_lights: map_default_sun_cycle_requires_runtime_verification
+  day_overcast:
+    name: 日间阴天
+    weather_parameters:
+      cloudiness: 95.0
+      precipitation: 0.0
+      precipitation_deposits: 0.0
+      wind_intensity: 20.0
+      sun_altitude_angle: 45.0
+      fog_density: 0.0
+      fog_distance: 0.0
+      wetness: 0.0
+      sun_azimuth_angle: 180.0
+      fog_falloff: 1.0
+      scattering_intensity: 1.0
+      mie_scattering_scale: 0.03
+      rayleigh_scattering_scale: 0.0331
+      dust_storm: 0.0
+    light_settings:
+      ego_vehicle_light_flags:
+        - Position
+      background_vehicle_light_flags:
+        - Position
+      street_and_building_lights: map_default_sun_cycle_requires_runtime_verification
+  dawn_dusk:
+    name: 晨昏与低太阳角
+    weather_parameters:
+      cloudiness: 20.0
+      precipitation: 0.0
+      precipitation_deposits: 0.0
+      wind_intensity: 10.0
+      sun_altitude_angle: 6.0
+      fog_density: 0.0
+      fog_distance: 0.0
+      wetness: 0.0
+      sun_azimuth_angle: 180.0
+      fog_falloff: 1.0
+      scattering_intensity: 1.0
+      mie_scattering_scale: 0.03
+      rayleigh_scattering_scale: 0.0331
+      dust_storm: 0.0
+    light_settings:
+      ego_vehicle_light_flags:
+        - Position
+        - LowBeam
+      background_vehicle_light_flags:
+        - Position
+        - LowBeam
+      street_and_building_lights: map_default_sun_cycle_requires_runtime_verification
+  day_rain_wet:
+    name: 日间雨或湿路面
+    weather_parameters:
+      cloudiness: 100.0
+      precipitation: 50.0
+      precipitation_deposits: 35.0
+      wind_intensity: 30.0
+      sun_altitude_angle: 35.0
+      fog_density: 5.0
+      fog_distance: 0.0
+      wetness: 80.0
+      sun_azimuth_angle: 180.0
+      fog_falloff: 1.0
+      scattering_intensity: 1.0
+      mie_scattering_scale: 0.03
+      rayleigh_scattering_scale: 0.0331
+      dust_storm: 0.0
+    light_settings:
+      ego_vehicle_light_flags:
+        - Position
+        - LowBeam
+      background_vehicle_light_flags:
+        - Position
+        - LowBeam
+      street_and_building_lights: map_default_sun_cycle_requires_runtime_verification
+  day_fog:
+    name: 日间雾
+    weather_parameters:
+      cloudiness: 90.0
+      precipitation: 0.0
+      precipitation_deposits: 0.0
+      wind_intensity: 5.0
+      sun_altitude_angle: 30.0
+      fog_density: 50.0
+      fog_distance: 10.0
+      wetness: 0.0
+      sun_azimuth_angle: 180.0
+      fog_falloff: 1.0
+      scattering_intensity: 1.0
+      mie_scattering_scale: 0.03
+      rayleigh_scattering_scale: 0.0331
+      dust_storm: 0.0
+    light_settings:
+      ego_vehicle_light_flags:
+        - Position
+        - LowBeam
+        - Fog
+      background_vehicle_light_flags:
+        - Position
+        - LowBeam
+        - Fog
+      street_and_building_lights: map_default_sun_cycle_requires_runtime_verification
+  night_dry:
+    name: 夜间干燥
+    weather_parameters:
+      cloudiness: 10.0
+      precipitation: 0.0
+      precipitation_deposits: 0.0
+      wind_intensity: 10.0
+      sun_altitude_angle: -20.0
+      fog_density: 0.0
+      fog_distance: 0.0
+      wetness: 0.0
+      sun_azimuth_angle: 180.0
+      fog_falloff: 1.0
+      scattering_intensity: 1.0
+      mie_scattering_scale: 0.03
+      rayleigh_scattering_scale: 0.0331
+      dust_storm: 0.0
+    light_settings:
+      ego_vehicle_light_flags:
+        - Position
+        - LowBeam
+      background_vehicle_light_flags:
+        - Position
+        - LowBeam
+      street_and_building_lights: map_default_sun_cycle_requires_runtime_verification
+  night_rain_wet:
+    name: 夜间雨或湿路面
+    weather_parameters:
+      cloudiness: 100.0
+      precipitation: 40.0
+      precipitation_deposits: 30.0
+      wind_intensity: 25.0
+      sun_altitude_angle: -20.0
+      fog_density: 5.0
+      fog_distance: 0.0
+      wetness: 70.0
+      sun_azimuth_angle: 180.0
+      fog_falloff: 1.0
+      scattering_intensity: 1.0
+      mie_scattering_scale: 0.03
+      rayleigh_scattering_scale: 0.0331
+      dust_storm: 0.0
+    light_settings:
+      ego_vehicle_light_flags:
+        - Position
+        - LowBeam
+      background_vehicle_light_flags:
+        - Position
+        - LowBeam
+      street_and_building_lights: map_default_sun_cycle_requires_runtime_verification
+templates:
+  A01:
+    name: 畅通直道与远距结构
+    condition: 有车辆和无异常道路均覆盖，远距目标真实位于预定距离
+  A02:
+    name: 主路缓弯
+    condition: 左右弯均有，长车体可通行，路面与点云一致
+  A05:
+    name: 护栏、边坡与门架
+    condition: 几何、悬空结构和语义可验证
+  A03:
+    name: 稳定跟驰
+    condition: 不同车型与车距，稳定跟驰事件真实发生
+  D01:
+    name: 主路队尾接近
+    condition: 接近过程完整，队尾距离与速度有日志
+  D02:
+    name: 走停式拥堵
+    condition: 多次走停，实例 ID 连贯，无人为瞬移
+  D03:
+    name: 弯道后队尾显露
+    condition: 遮挡由真实几何引起，显露确实发生
+  D04:
+    name: 排队车辆交替插入
+    condition: 插入顺序与目标轨迹可复现
+  D05:
+    name: 邻道静止与行驶对比
+    condition: 静止和运动目标正确区分
+  C01:
+    name: 左侧切入
+    condition: 目标由左邻道进入自车道，保留前后上下文
+  C02:
+    name: 右侧切入
+    condition: 与左侧独立真实仿真，不靠镜像图像代替
+  C03:
+    name: 自车换道与超车
+    condition: 路径连续，邻道目标有效，车体不穿模
+  C04:
+    name: 他车沿长车体外侧超越
+    condition: 可见性随相对位置改变，记录首次显露
+  C05:
+    name: 前车切出恢复视野
+    condition: 前车离开后真实恢复道路或车辆视野
+  B01:
+    name: 左弯匝道
+    condition: 铰接式半挂列车完成左弯匝道，保留弯前、弯中与驶出的铰接角和两车体实测净空
+  B02:
+    name: 右弯匝道
+    condition: 铰接式半挂列车完成右弯匝道，保留弯前、弯中与驶出的铰接角和两车体实测净空
+  B03:
+    name: 自车入口汇入
+    condition: 自车由入口进入主路，合流时刻和目标间隙可测
+  B04:
+    name: 他车入口合流
+    condition: 目标从入口进入相关车道，轨迹连续
+  B05:
+    name: 出口分流与导流区
+    condition: 真实分流拓扑、导流几何和车辆路径一致
+  E01:
+    name: 单车道封闭
+    condition: 车道确实收窄或关闭，车辆不穿过障碍
+  E02:
+    name: 锥桶渐变通道
+    condition: 间距与渐变段有效，小物体在传感器中可验证
+  E03:
+    name: 临时窄通道
+    condition: 使用牵引车与挂车各自的实测位姿和轮廓验证通行净空与近旁障碍标签
+  E04:
+    name: 施工车辆与作业人员
+    condition: 人员位置合理，导航/脚本与场景匹配
+  E05:
+    name: 临时改线与隔离墩
+    condition: 新通行边界、旧标线和几何定义一致
+  G01:
+    name: 路肩故障车辆
+    condition: 不同侵入程度，车姿和道路碰撞合理
+  A04:
+    name: 邻道大车持续遮挡
+    condition: 保持邻道关系，确有持续遮挡，不能将隐藏区标 free
+  N01:
+    name: 前角低矮侧方障碍
+    condition: 在牵引车前角外侧布置低矮且有实体几何的障碍，覆盖不同方位和横向间隙。
+  N02:
+    name: 贴侧伴行目标
+    condition: 沿箱挂两侧分别布置近距离同向目标，保证足够横向净距和时间同步。
+  N03:
+    name: 挂车侧后方接近
+    condition: 目标从箱挂侧后方接近；依据目标和自车真实位姿定义其相对位置。
+  N04:
+    name: 转弯时车身外侧遮挡
+    condition: 转弯时记录牵引车与挂车实际铰接角、各自轨迹和车体外侧遮挡变化。
+  F01:
+    name: 坡顶后道路显露
+    condition: 路面高度真实改变，可见性由坡顶造成
+  F02:
+    name: 下坡接弯道
+    condition: 记录下坡和转弯时牵引车与挂车各自的 SE(3) 位姿与铰接角
+  F03:
+    name: 隧道入口
+    condition: 存在真实隧道几何，明暗过渡被保存
+  F04:
+    name: 隧道出口
+    condition: 出口过渡和外部目标有效
+  F05:
+    name: 桥下与连续阴影
+    condition: 有真实明暗变化，标签明确是桥下阴影
+  H01:
+    name: 收费站入口
+    condition: 存在收费站语义结构，不用普通窄路冒充
+  H02:
+    name: 收费站出口
+    condition: 出站、邻车和出口几何完整
+  H03:
+    name: 服务区进入
+    condition: 核验入区轨迹、停放车辆和转弯中两车体各自的实际净空
+  H04:
+    name: 服务区出口
+    condition: 出区过程真实，路线组不与训练近重复泄漏
+  H05:
+    name: 连接路窄弯
+    condition: 牵引车和铰接挂车均能通过，记录铰接角、近旁目标和挂车尾后的遮挡
+  N05:
+    name: 物流园接驳通道
+    condition: 候选位置必须具备可识别的物流园装卸或接驳设施及可通行道路。
+  G03:
+    name: 遮挡后出现静止障碍
+    condition: 目标在事件中真实显露，前期 unknown 定义正确
+  L07:
+    name: 停靠货车后显露的行人
+    condition: 用服务区行人或施工人员从停靠厢式车后显露来改编罕见横穿；货车和行人均为关键背景角色。
+  L03:
+    name: 异形掉落载荷
+    condition: 在主路真实放置低矮的不规则捆扎载荷，替换熟悉的箱形目标。
+  L01:
+    name: 消防车占道
+    condition: 普通队尾或静止车替换为驶入主车道的静止消防车，沿真实接近路径观察。
+  N06:
+    name: 异常布设施工区
+    condition: 主路车道内布置侵入通行带的工作设备或反常位置的临时隔离设施，确认实体与车道的空间关系。
+  L06:
+    name: 相似图案与真实障碍物
+    condition: 在道路设施表面展示外观类似立体目标的平面标识，以同路段普通设施作参照。
+  L02:
+    name: 施工设施位于通行边界之外
+    condition: 将施工锥桶和路障从车道内移到车道外，保留视觉上近似封道的排列。
+seqs_per_map: 132
+split_scene_counts:
+  train: 132
+  test: 37
+  val: 19
+scenes:
+  - scene_id: HR-R01-01
+    category: regular
+    family: R01
+    template_id: A01
+    name: 畅通直道与远距结构
+    variant_index: 1
+    map: Town04_Opt
+    seq_id: 0
+    scene_group: Town04_Opt
+    split: train
+    seed: 26001
+    weather_profile: day_rain_wet
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_general
+    execution: {handler: scania_a01, handler_scene_id: A01_01, route_attempt: 1}
+  - scene_id: HR-R01-02
+    category: regular
+    family: R01
+    template_id: A01
+    name: 畅通直道与远距结构
+    variant_index: 2
+    map: Town04_Opt
+    seq_id: 1
+    scene_group: Town04_Opt
+    split: train
+    seed: 26002
+    weather_profile: day_clear
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_general
+    execution: {handler: scania_a01, handler_scene_id: A01_02, route_attempt: 1}
+  - scene_id: HR-R01-03
+    category: regular
+    family: R01
+    template_id: A01
+    name: 畅通直道与远距结构
+    variant_index: 3
+    map: Town04_Opt
+    seq_id: 2
+    scene_group: Town04_Opt
+    split: train
+    seed: 26003
+    weather_profile: day_rain_wet
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_general
+    execution: {handler: scania_a01, handler_scene_id: A01_03, route_attempt: 1}
+  - scene_id: HR-R01-04
+    category: regular
+    family: R01
+    template_id: A01
+    name: 畅通直道与远距结构
+    variant_index: 4
+    map: Town04_Opt
+    seq_id: 3
+    scene_group: Town04_Opt
+    split: train
+    seed: 26004
+    weather_profile: night_dry
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_general
+    execution: {handler: scania_a01, handler_scene_id: A01_04, route_attempt: 1}
+  - scene_id: HR-R01-05
+    category: regular
+    family: R01
+    template_id: A01
+    name: 畅通直道与远距结构
+    variant_index: 5
+    map: Town04_Opt
+    seq_id: 4
+    scene_group: Town04_Opt
+    split: train
+    seed: 26005
+    weather_profile: night_rain_wet
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_general
+    execution: {handler: scania_a01, handler_scene_id: A01_05, route_attempt: 1}
+  - scene_id: HR-R01-06
+    category: regular
+    family: R01
+    template_id: A01
+    name: 畅通直道与远距结构
+    variant_index: 6
+    map: Town04_Opt
+    seq_id: 5
+    scene_group: Town04_Opt
+    split: train
+    seed: 26006
+    weather_profile: day_overcast
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_general
+    execution: {handler: scania_a01, handler_scene_id: A01_06, route_attempt: 1}
+  - scene_id: HR-R01-07
+    category: regular
+    family: R01
+    template_id: A01
+    name: 畅通直道与远距结构
+    variant_index: 7
+    map: Town04_Opt
+    seq_id: 6
+    scene_group: Town04_Opt
+    split: train
+    seed: 42
+    weather_profile: day_clear
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_general
+    execution: {handler: scania_a01, handler_scene_id: A01_07, route_attempt: 2}
+  - scene_id: HR-R01-08
+    category: regular
+    family: R01
+    template_id: A01
+    name: 畅通直道与远距结构
+    variant_index: 8
+    map: Town04_Opt
+    seq_id: 7
+    scene_group: Town04_Opt
+    split: train
+    seed: 26008
+    weather_profile: day_clear
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_general
+    execution: {handler: scania_a01, handler_scene_id: A01_08, route_attempt: 1}
+  - scene_id: HR-R01-09
+    category: regular
+    family: R01
+    template_id: A02
+    name: 主路缓弯
+    variant_index: 1
+    map: Town03_Opt
+    seq_id: 6
+    scene_group: Town03_Opt
+    split: train
+    seed: 26009
+    weather_profile: day_clear
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_general
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R01-10
+    category: regular
+    family: R01
+    template_id: A02
+    name: 主路缓弯
+    variant_index: 2
+    map: Town03_Opt
+    seq_id: 7
+    scene_group: Town03_Opt
+    split: train
+    seed: 26010
+    weather_profile: night_dry
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_general
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R01-11
+    category: regular
+    family: R01
+    template_id: A02
+    name: 主路缓弯
+    variant_index: 3
+    map: Town04_Opt
+    seq_id: 10
+    scene_group: Town04_Opt
+    split: train
+    seed: 26011
+    weather_profile: day_fog
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_general
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R01-12
+    category: regular
+    family: R01
+    template_id: A02
+    name: 主路缓弯
+    variant_index: 4
+    map: Town06_Opt
+    seq_id: 0
+    scene_group: Town06_Opt
+    split: test
+    seed: 26012
+    weather_profile: day_clear
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_general
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R01-13
+    category: regular
+    family: R01
+    template_id: A02
+    name: 主路缓弯
+    variant_index: 5
+    map: Town03_Opt
+    seq_id: 8
+    scene_group: Town03_Opt
+    split: train
+    seed: 26013
+    weather_profile: dawn_dusk
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_general
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R01-14
+    category: regular
+    family: R01
+    template_id: A02
+    name: 主路缓弯
+    variant_index: 6
+    map: Town04_Opt
+    seq_id: 12
+    scene_group: Town04_Opt
+    split: train
+    seed: 26014
+    weather_profile: day_overcast
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_general
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R01-15
+    category: regular
+    family: R01
+    template_id: A02
+    name: 主路缓弯
+    variant_index: 7
+    map: Town06_Opt
+    seq_id: 1
+    scene_group: Town06_Opt
+    split: test
+    seed: 26015
+    weather_profile: day_clear
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_general
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R01-16
+    category: regular
+    family: R01
+    template_id: A02
+    name: 主路缓弯
+    variant_index: 8
+    map: Town04_Opt
+    seq_id: 13
+    scene_group: Town04_Opt
+    split: train
+    seed: 26016
+    weather_profile: night_dry
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_general
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R01-17
+    category: regular
+    family: R01
+    template_id: A05
+    name: 护栏、边坡与门架
+    variant_index: 1
+    map: Town04_Opt
+    seq_id: 14
+    scene_group: Town04_Opt
+    split: train
+    seed: 26017
+    weather_profile: night_dry
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_general
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R01-18
+    category: regular
+    family: R01
+    template_id: A05
+    name: 护栏、边坡与门架
+    variant_index: 2
+    map: Town06_Opt
+    seq_id: 2
+    scene_group: Town06_Opt
+    split: test
+    seed: 26018
+    weather_profile: day_overcast
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_general
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R01-19
+    category: regular
+    family: R01
+    template_id: A05
+    name: 护栏、边坡与门架
+    variant_index: 3
+    map: Town04_Opt
+    seq_id: 15
+    scene_group: Town04_Opt
+    split: train
+    seed: 26019
+    weather_profile: dawn_dusk
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_general
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R01-20
+    category: regular
+    family: R01
+    template_id: A05
+    name: 护栏、边坡与门架
+    variant_index: 4
+    map: Town06_Opt
+    seq_id: 3
+    scene_group: Town06_Opt
+    split: test
+    seed: 26020
+    weather_profile: day_overcast
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_general
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R01-21
+    category: regular
+    family: R01
+    template_id: A05
+    name: 护栏、边坡与门架
+    variant_index: 5
+    map: Town04_Opt
+    seq_id: 16
+    scene_group: Town04_Opt
+    split: train
+    seed: 26021
+    weather_profile: dawn_dusk
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_general
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R01-22
+    category: regular
+    family: R01
+    template_id: A05
+    name: 护栏、边坡与门架
+    variant_index: 6
+    map: Town05_Opt
+    seq_id: 0
+    scene_group: Town05_Opt
+    split: val
+    seed: 26022
+    weather_profile: day_overcast
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_general
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R01-23
+    category: regular
+    family: R01
+    template_id: A05
+    name: 护栏、边坡与门架
+    variant_index: 7
+    map: Town06_Opt
+    seq_id: 4
+    scene_group: Town06_Opt
+    split: test
+    seed: 26023
+    weather_profile: day_clear
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_general
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R01-24
+    category: regular
+    family: R01
+    template_id: A05
+    name: 护栏、边坡与门架
+    variant_index: 8
+    map: Town04_Opt
+    seq_id: 17
+    scene_group: Town04_Opt
+    split: train
+    seed: 26024
+    weather_profile: dawn_dusk
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_general
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R02-01
+    category: regular
+    family: R02
+    template_id: A03
+    name: 稳定跟驰
+    variant_index: 1
+    map: Town05_Opt
+    seq_id: 13
+    scene_group: Town05_Opt
+    split: val
+    seed: 26025
+    weather_profile: night_rain_wet
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_enhanced
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R02-02
+    category: regular
+    family: R02
+    template_id: A03
+    name: 稳定跟驰
+    variant_index: 2
+    map: Town03_Opt
+    seq_id: 9
+    scene_group: Town03_Opt
+    split: train
+    seed: 26026
+    weather_profile: day_clear
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_enhanced
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R02-03
+    category: regular
+    family: R02
+    template_id: A03
+    name: 稳定跟驰
+    variant_index: 3
+    map: Town06_Opt
+    seq_id: 5
+    scene_group: Town06_Opt
+    split: test
+    seed: 26027
+    weather_profile: day_fog
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_enhanced
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R02-04
+    category: regular
+    family: R02
+    template_id: A03
+    name: 稳定跟驰
+    variant_index: 4
+    map: Town03_Opt
+    seq_id: 10
+    scene_group: Town03_Opt
+    split: train
+    seed: 26028
+    weather_profile: day_overcast
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_enhanced
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R02-05
+    category: regular
+    family: R02
+    template_id: A03
+    name: 稳定跟驰
+    variant_index: 5
+    map: Town04_Opt
+    seq_id: 21
+    scene_group: Town04_Opt
+    split: train
+    seed: 26029
+    weather_profile: day_overcast
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_enhanced
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R02-06
+    category: regular
+    family: R02
+    template_id: A03
+    name: 稳定跟驰
+    variant_index: 6
+    map: Town04_Opt
+    seq_id: 22
+    scene_group: Town04_Opt
+    split: train
+    seed: 26030
+    weather_profile: dawn_dusk
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_enhanced
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R02-07
+    category: regular
+    family: R02
+    template_id: D01
+    name: 主路队尾接近
+    variant_index: 1
+    map: Town03_Opt
+    seq_id: 11
+    scene_group: Town03_Opt
+    split: train
+    seed: 26031
+    weather_profile: day_clear
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_enhanced
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R02-08
+    category: regular
+    family: R02
+    template_id: D01
+    name: 主路队尾接近
+    variant_index: 2
+    map: Town06_Opt
+    seq_id: 6
+    scene_group: Town06_Opt
+    split: test
+    seed: 26032
+    weather_profile: dawn_dusk
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_enhanced
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R02-09
+    category: regular
+    family: R02
+    template_id: D01
+    name: 主路队尾接近
+    variant_index: 3
+    map: Town04_Opt
+    seq_id: 24
+    scene_group: Town04_Opt
+    split: train
+    seed: 26033
+    weather_profile: dawn_dusk
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_enhanced
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R02-10
+    category: regular
+    family: R02
+    template_id: D01
+    name: 主路队尾接近
+    variant_index: 4
+    map: Town04_Opt
+    seq_id: 25
+    scene_group: Town04_Opt
+    split: train
+    seed: 26034
+    weather_profile: day_clear
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_enhanced
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R02-11
+    category: regular
+    family: R02
+    template_id: D01
+    name: 主路队尾接近
+    variant_index: 5
+    map: Town04_Opt
+    seq_id: 26
+    scene_group: Town04_Opt
+    split: train
+    seed: 26035
+    weather_profile: night_dry
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_enhanced
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R02-12
+    category: regular
+    family: R02
+    template_id: D02
+    name: 走停式拥堵
+    variant_index: 1
+    map: Town06_Opt
+    seq_id: 7
+    scene_group: Town06_Opt
+    split: test
+    seed: 26036
+    weather_profile: night_dry
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_enhanced
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R02-13
+    category: regular
+    family: R02
+    template_id: D02
+    name: 走停式拥堵
+    variant_index: 2
+    map: Town03_Opt
+    seq_id: 12
+    scene_group: Town03_Opt
+    split: train
+    seed: 26037
+    weather_profile: dawn_dusk
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_enhanced
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R02-14
+    category: regular
+    family: R02
+    template_id: D02
+    name: 走停式拥堵
+    variant_index: 3
+    map: Town03_Opt
+    seq_id: 13
+    scene_group: Town03_Opt
+    split: train
+    seed: 26038
+    weather_profile: day_clear
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_enhanced
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R02-15
+    category: regular
+    family: R02
+    template_id: D02
+    name: 走停式拥堵
+    variant_index: 4
+    map: Town04_Opt
+    seq_id: 29
+    scene_group: Town04_Opt
+    split: train
+    seed: 26039
+    weather_profile: night_dry
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_enhanced
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R02-16
+    category: regular
+    family: R02
+    template_id: D03
+    name: 弯道后队尾显露
+    variant_index: 1
+    map: Town04_Opt
+    seq_id: 30
+    scene_group: Town04_Opt
+    split: train
+    seed: 26040
+    weather_profile: day_clear
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_enhanced
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R02-17
+    category: regular
+    family: R02
+    template_id: D03
+    name: 弯道后队尾显露
+    variant_index: 2
+    map: Town04_Opt
+    seq_id: 31
+    scene_group: Town04_Opt
+    split: train
+    seed: 26041
+    weather_profile: day_clear
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_enhanced
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R02-18
+    category: regular
+    family: R02
+    template_id: D03
+    name: 弯道后队尾显露
+    variant_index: 3
+    map: Town06_Opt
+    seq_id: 8
+    scene_group: Town06_Opt
+    split: test
+    seed: 26042
+    weather_profile: day_rain_wet
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_enhanced
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R02-19
+    category: regular
+    family: R02
+    template_id: D04
+    name: 排队车辆交替插入
+    variant_index: 1
+    map: Town03_Opt
+    seq_id: 14
+    scene_group: Town03_Opt
+    split: train
+    seed: 26043
+    weather_profile: night_dry
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_enhanced
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R02-20
+    category: regular
+    family: R02
+    template_id: D04
+    name: 排队车辆交替插入
+    variant_index: 2
+    map: Town04_Opt
+    seq_id: 33
+    scene_group: Town04_Opt
+    split: train
+    seed: 26044
+    weather_profile: day_overcast
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_enhanced
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R02-21
+    category: regular
+    family: R02
+    template_id: D04
+    name: 排队车辆交替插入
+    variant_index: 3
+    map: Town05_Opt
+    seq_id: 1
+    scene_group: Town05_Opt
+    split: val
+    seed: 26045
+    weather_profile: day_overcast
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_enhanced
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R02-22
+    category: regular
+    family: R02
+    template_id: D05
+    name: 邻道静止与行驶对比
+    variant_index: 1
+    map: Town03_Opt
+    seq_id: 15
+    scene_group: Town03_Opt
+    split: train
+    seed: 26046
+    weather_profile: day_overcast
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_enhanced
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R02-23
+    category: regular
+    family: R02
+    template_id: D05
+    name: 邻道静止与行驶对比
+    variant_index: 2
+    map: Town04_Opt
+    seq_id: 35
+    scene_group: Town04_Opt
+    split: train
+    seed: 26047
+    weather_profile: day_rain_wet
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_enhanced
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R02-24
+    category: regular
+    family: R02
+    template_id: D05
+    name: 邻道静止与行驶对比
+    variant_index: 3
+    map: Town04_Opt
+    seq_id: 36
+    scene_group: Town04_Opt
+    split: train
+    seed: 26048
+    weather_profile: day_clear
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_enhanced
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R03-01
+    category: regular
+    family: R03
+    template_id: C01
+    name: 左侧切入
+    variant_index: 1
+    map: Town04_Opt
+    seq_id: 37
+    scene_group: Town04_Opt
+    split: train
+    seed: 26049
+    weather_profile: day_clear
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_enhanced
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R03-02
+    category: regular
+    family: R03
+    template_id: C01
+    name: 左侧切入
+    variant_index: 2
+    map: Town06_Opt
+    seq_id: 9
+    scene_group: Town06_Opt
+    split: test
+    seed: 26050
+    weather_profile: night_rain_wet
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_enhanced
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R03-03
+    category: regular
+    family: R03
+    template_id: C01
+    name: 左侧切入
+    variant_index: 3
+    map: Town04_Opt
+    seq_id: 38
+    scene_group: Town04_Opt
+    split: train
+    seed: 26051
+    weather_profile: night_dry
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_enhanced
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R03-04
+    category: regular
+    family: R03
+    template_id: C01
+    name: 左侧切入
+    variant_index: 4
+    map: Town03_Opt
+    seq_id: 16
+    scene_group: Town03_Opt
+    split: train
+    seed: 26052
+    weather_profile: day_clear
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_enhanced
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R03-05
+    category: regular
+    family: R03
+    template_id: C01
+    name: 左侧切入
+    variant_index: 5
+    map: Town04_Opt
+    seq_id: 40
+    scene_group: Town04_Opt
+    split: train
+    seed: 26053
+    weather_profile: day_clear
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_enhanced
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R03-06
+    category: regular
+    family: R03
+    template_id: C02
+    name: 右侧切入
+    variant_index: 1
+    map: Town03_Opt
+    seq_id: 17
+    scene_group: Town03_Opt
+    split: train
+    seed: 26054
+    weather_profile: night_dry
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_enhanced
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R03-07
+    category: regular
+    family: R03
+    template_id: C02
+    name: 右侧切入
+    variant_index: 2
+    map: Town06_Opt
+    seq_id: 10
+    scene_group: Town06_Opt
+    split: test
+    seed: 26055
+    weather_profile: dawn_dusk
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_enhanced
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R03-08
+    category: regular
+    family: R03
+    template_id: C02
+    name: 右侧切入
+    variant_index: 3
+    map: Town04_Opt
+    seq_id: 42
+    scene_group: Town04_Opt
+    split: train
+    seed: 26056
+    weather_profile: day_fog
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_enhanced
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R03-09
+    category: regular
+    family: R03
+    template_id: C02
+    name: 右侧切入
+    variant_index: 4
+    map: Town04_Opt
+    seq_id: 43
+    scene_group: Town04_Opt
+    split: train
+    seed: 26057
+    weather_profile: night_dry
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_enhanced
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R03-10
+    category: regular
+    family: R03
+    template_id: C02
+    name: 右侧切入
+    variant_index: 5
+    map: Town03_Opt
+    seq_id: 18
+    scene_group: Town03_Opt
+    split: train
+    seed: 26058
+    weather_profile: day_clear
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_enhanced
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R03-11
+    category: regular
+    family: R03
+    template_id: C03
+    name: 自车换道与超车
+    variant_index: 1
+    map: Town05_Opt
+    seq_id: 2
+    scene_group: Town05_Opt
+    split: val
+    seed: 26059
+    weather_profile: day_clear
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_enhanced
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R03-12
+    category: regular
+    family: R03
+    template_id: C03
+    name: 自车换道与超车
+    variant_index: 2
+    map: Town04_Opt
+    seq_id: 45
+    scene_group: Town04_Opt
+    split: train
+    seed: 26060
+    weather_profile: day_rain_wet
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_enhanced
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R03-13
+    category: regular
+    family: R03
+    template_id: C03
+    name: 自车换道与超车
+    variant_index: 3
+    map: Town04_Opt
+    seq_id: 46
+    scene_group: Town04_Opt
+    split: train
+    seed: 26061
+    weather_profile: day_overcast
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_enhanced
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R03-14
+    category: regular
+    family: R03
+    template_id: C03
+    name: 自车换道与超车
+    variant_index: 4
+    map: Town06_Opt
+    seq_id: 11
+    scene_group: Town06_Opt
+    split: test
+    seed: 26062
+    weather_profile: day_clear
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_enhanced
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R03-15
+    category: regular
+    family: R03
+    template_id: C04
+    name: 他车沿长车体外侧超越
+    variant_index: 1
+    map: Town04_Opt
+    seq_id: 47
+    scene_group: Town04_Opt
+    split: train
+    seed: 26063
+    weather_profile: dawn_dusk
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_enhanced
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R03-16
+    category: regular
+    family: R03
+    template_id: C04
+    name: 他车沿长车体外侧超越
+    variant_index: 2
+    map: Town05_Opt
+    seq_id: 14
+    scene_group: Town05_Opt
+    split: val
+    seed: 26064
+    weather_profile: day_overcast
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_enhanced
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R03-17
+    category: regular
+    family: R03
+    template_id: C04
+    name: 他车沿长车体外侧超越
+    variant_index: 3
+    map: Town03_Opt
+    seq_id: 19
+    scene_group: Town03_Opt
+    split: train
+    seed: 26065
+    weather_profile: day_rain_wet
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_enhanced
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R03-18
+    category: regular
+    family: R03
+    template_id: C04
+    name: 他车沿长车体外侧超越
+    variant_index: 4
+    map: Town04_Opt
+    seq_id: 50
+    scene_group: Town04_Opt
+    split: train
+    seed: 26066
+    weather_profile: dawn_dusk
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_enhanced
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R03-19
+    category: regular
+    family: R03
+    template_id: C05
+    name: 前车切出恢复视野
+    variant_index: 1
+    map: Town04_Opt
+    seq_id: 51
+    scene_group: Town04_Opt
+    split: train
+    seed: 26067
+    weather_profile: day_overcast
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_enhanced
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R03-20
+    category: regular
+    family: R03
+    template_id: C05
+    name: 前车切出恢复视野
+    variant_index: 2
+    map: Town06_Opt
+    seq_id: 12
+    scene_group: Town06_Opt
+    split: test
+    seed: 26068
+    weather_profile: day_clear
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_enhanced
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R03-21
+    category: regular
+    family: R03
+    template_id: C05
+    name: 前车切出恢复视野
+    variant_index: 3
+    map: Town03_Opt
+    seq_id: 20
+    scene_group: Town03_Opt
+    split: train
+    seed: 26069
+    weather_profile: day_overcast
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_enhanced
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R03-22
+    category: regular
+    family: R03
+    template_id: C05
+    name: 前车切出恢复视野
+    variant_index: 4
+    map: Town04_Opt
+    seq_id: 53
+    scene_group: Town04_Opt
+    split: train
+    seed: 26070
+    weather_profile: day_rain_wet
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_enhanced
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R04-01
+    category: regular
+    family: R04
+    template_id: B01
+    name: 左弯匝道
+    variant_index: 1
+    map: Town06_Opt
+    seq_id: 13
+    scene_group: Town06_Opt
+    split: test
+    seed: 26071
+    weather_profile: day_overcast
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_enhanced
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R04-02
+    category: regular
+    family: R04
+    template_id: B01
+    name: 左弯匝道
+    variant_index: 2
+    map: Town04_Opt
+    seq_id: 54
+    scene_group: Town04_Opt
+    split: train
+    seed: 26072
+    weather_profile: dawn_dusk
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_enhanced
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R04-03
+    category: regular
+    family: R04
+    template_id: B01
+    name: 左弯匝道
+    variant_index: 3
+    map: Town04_Opt
+    seq_id: 55
+    scene_group: Town04_Opt
+    split: train
+    seed: 26073
+    weather_profile: day_overcast
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_enhanced
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R04-04
+    category: regular
+    family: R04
+    template_id: B01
+    name: 左弯匝道
+    variant_index: 4
+    map: Town04_Opt
+    seq_id: 56
+    scene_group: Town04_Opt
+    split: train
+    seed: 26074
+    weather_profile: day_fog
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_enhanced
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R04-05
+    category: regular
+    family: R04
+    template_id: B02
+    name: 右弯匝道
+    variant_index: 1
+    map: Town06_Opt
+    seq_id: 14
+    scene_group: Town06_Opt
+    split: test
+    seed: 26075
+    weather_profile: night_dry
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_enhanced
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R04-06
+    category: regular
+    family: R04
+    template_id: B02
+    name: 右弯匝道
+    variant_index: 2
+    map: Town04_Opt
+    seq_id: 57
+    scene_group: Town04_Opt
+    split: train
+    seed: 26076
+    weather_profile: dawn_dusk
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_enhanced
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R04-07
+    category: regular
+    family: R04
+    template_id: B02
+    name: 右弯匝道
+    variant_index: 3
+    map: Town04_Opt
+    seq_id: 58
+    scene_group: Town04_Opt
+    split: train
+    seed: 26077
+    weather_profile: night_dry
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_enhanced
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R04-08
+    category: regular
+    family: R04
+    template_id: B02
+    name: 右弯匝道
+    variant_index: 4
+    map: Town04_Opt
+    seq_id: 59
+    scene_group: Town04_Opt
+    split: train
+    seed: 26078
+    weather_profile: dawn_dusk
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_enhanced
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R04-09
+    category: regular
+    family: R04
+    template_id: B03
+    name: 自车入口汇入
+    variant_index: 1
+    map: Town06_Opt
+    seq_id: 15
+    scene_group: Town06_Opt
+    split: test
+    seed: 26079
+    weather_profile: day_rain_wet
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_enhanced
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R04-10
+    category: regular
+    family: R04
+    template_id: B03
+    name: 自车入口汇入
+    variant_index: 2
+    map: Town04_Opt
+    seq_id: 60
+    scene_group: Town04_Opt
+    split: train
+    seed: 26080
+    weather_profile: day_clear
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_enhanced
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R04-11
+    category: regular
+    family: R04
+    template_id: B03
+    name: 自车入口汇入
+    variant_index: 3
+    map: Town04_Opt
+    seq_id: 61
+    scene_group: Town04_Opt
+    split: train
+    seed: 26081
+    weather_profile: day_overcast
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_enhanced
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R04-12
+    category: regular
+    family: R04
+    template_id: B03
+    name: 自车入口汇入
+    variant_index: 4
+    map: Town04_Opt
+    seq_id: 62
+    scene_group: Town04_Opt
+    split: train
+    seed: 26082
+    weather_profile: night_rain_wet
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_enhanced
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R04-13
+    category: regular
+    family: R04
+    template_id: B04
+    name: 他车入口合流
+    variant_index: 1
+    map: Town06_Opt
+    seq_id: 16
+    scene_group: Town06_Opt
+    split: test
+    seed: 26083
+    weather_profile: day_clear
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_enhanced
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R04-14
+    category: regular
+    family: R04
+    template_id: B04
+    name: 他车入口合流
+    variant_index: 2
+    map: Town04_Opt
+    seq_id: 63
+    scene_group: Town04_Opt
+    split: train
+    seed: 26084
+    weather_profile: day_clear
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_enhanced
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R04-15
+    category: regular
+    family: R04
+    template_id: B04
+    name: 他车入口合流
+    variant_index: 3
+    map: Town04_Opt
+    seq_id: 64
+    scene_group: Town04_Opt
+    split: train
+    seed: 26085
+    weather_profile: day_clear
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_enhanced
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R04-16
+    category: regular
+    family: R04
+    template_id: B04
+    name: 他车入口合流
+    variant_index: 4
+    map: Town04_Opt
+    seq_id: 65
+    scene_group: Town04_Opt
+    split: train
+    seed: 26086
+    weather_profile: day_rain_wet
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_enhanced
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R04-17
+    category: regular
+    family: R04
+    template_id: B05
+    name: 出口分流与导流区
+    variant_index: 1
+    map: Town06_Opt
+    seq_id: 17
+    scene_group: Town06_Opt
+    split: test
+    seed: 26087
+    weather_profile: day_clear
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_enhanced
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R04-18
+    category: regular
+    family: R04
+    template_id: B05
+    name: 出口分流与导流区
+    variant_index: 2
+    map: Town04_Opt
+    seq_id: 66
+    scene_group: Town04_Opt
+    split: train
+    seed: 26088
+    weather_profile: day_overcast
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_enhanced
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R04-19
+    category: regular
+    family: R04
+    template_id: B05
+    name: 出口分流与导流区
+    variant_index: 3
+    map: Town05_Opt
+    seq_id: 3
+    scene_group: Town05_Opt
+    split: val
+    seed: 26089
+    weather_profile: day_clear
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_enhanced
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R04-20
+    category: regular
+    family: R04
+    template_id: B05
+    name: 出口分流与导流区
+    variant_index: 4
+    map: Town06_Opt
+    seq_id: 18
+    scene_group: Town06_Opt
+    split: test
+    seed: 26090
+    weather_profile: night_dry
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_enhanced
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R05-01
+    category: regular
+    family: R05
+    template_id: E01
+    name: 单车道封闭
+    variant_index: 1
+    map: Town03_Opt
+    seq_id: 21
+    scene_group: Town03_Opt
+    split: train
+    seed: 26091
+    weather_profile: day_clear
+    traffic_level: high_traffic
+    vehicle_mix_profile: target_visibility_priority
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R05-02
+    category: regular
+    family: R05
+    template_id: E01
+    name: 单车道封闭
+    variant_index: 2
+    map: Town04_Opt
+    seq_id: 68
+    scene_group: Town04_Opt
+    split: train
+    seed: 26092
+    weather_profile: day_clear
+    traffic_level: high_traffic
+    vehicle_mix_profile: target_visibility_priority
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R05-03
+    category: regular
+    family: R05
+    template_id: E01
+    name: 单车道封闭
+    variant_index: 3
+    map: Town06_Opt
+    seq_id: 19
+    scene_group: Town06_Opt
+    split: test
+    seed: 26093
+    weather_profile: day_fog
+    traffic_level: high_traffic
+    vehicle_mix_profile: target_visibility_priority
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R05-04
+    category: regular
+    family: R05
+    template_id: E01
+    name: 单车道封闭
+    variant_index: 4
+    map: Town04_Opt
+    seq_id: 69
+    scene_group: Town04_Opt
+    split: train
+    seed: 26094
+    weather_profile: day_overcast
+    traffic_level: high_traffic
+    vehicle_mix_profile: target_visibility_priority
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R05-05
+    category: regular
+    family: R05
+    template_id: E02
+    name: 锥桶渐变通道
+    variant_index: 1
+    map: Town03_Opt
+    seq_id: 22
+    scene_group: Town03_Opt
+    split: train
+    seed: 26095
+    weather_profile: day_rain_wet
+    traffic_level: high_traffic
+    vehicle_mix_profile: target_visibility_priority
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R05-06
+    category: regular
+    family: R05
+    template_id: E02
+    name: 锥桶渐变通道
+    variant_index: 2
+    map: Town04_Opt
+    seq_id: 71
+    scene_group: Town04_Opt
+    split: train
+    seed: 26096
+    weather_profile: day_clear
+    traffic_level: high_traffic
+    vehicle_mix_profile: target_visibility_priority
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R05-07
+    category: regular
+    family: R05
+    template_id: E02
+    name: 锥桶渐变通道
+    variant_index: 3
+    map: Town06_Opt
+    seq_id: 20
+    scene_group: Town06_Opt
+    split: test
+    seed: 26097
+    weather_profile: night_dry
+    traffic_level: high_traffic
+    vehicle_mix_profile: target_visibility_priority
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R05-08
+    category: regular
+    family: R05
+    template_id: E02
+    name: 锥桶渐变通道
+    variant_index: 4
+    map: Town04_Opt
+    seq_id: 72
+    scene_group: Town04_Opt
+    split: train
+    seed: 26098
+    weather_profile: night_rain_wet
+    traffic_level: high_traffic
+    vehicle_mix_profile: target_visibility_priority
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R05-09
+    category: regular
+    family: R05
+    template_id: E03
+    name: 临时窄通道
+    variant_index: 1
+    map: Town05_Opt
+    seq_id: 4
+    scene_group: Town05_Opt
+    split: val
+    seed: 26099
+    weather_profile: dawn_dusk
+    traffic_level: high_traffic
+    vehicle_mix_profile: target_visibility_priority
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R05-10
+    category: regular
+    family: R05
+    template_id: E03
+    name: 临时窄通道
+    variant_index: 2
+    map: Town03_Opt
+    seq_id: 23
+    scene_group: Town03_Opt
+    split: train
+    seed: 26100
+    weather_profile: dawn_dusk
+    traffic_level: high_traffic
+    vehicle_mix_profile: target_visibility_priority
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R05-11
+    category: regular
+    family: R05
+    template_id: E03
+    name: 临时窄通道
+    variant_index: 3
+    map: Town06_Opt
+    seq_id: 21
+    scene_group: Town06_Opt
+    split: test
+    seed: 26101
+    weather_profile: day_clear
+    traffic_level: high_traffic
+    vehicle_mix_profile: target_visibility_priority
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R05-12
+    category: regular
+    family: R05
+    template_id: E04
+    name: 施工车辆与作业人员
+    variant_index: 1
+    map: Town05_Opt
+    seq_id: 15
+    scene_group: Town05_Opt
+    split: val
+    seed: 26102
+    weather_profile: day_overcast
+    traffic_level: high_traffic
+    vehicle_mix_profile: target_visibility_priority
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R05-13
+    category: regular
+    family: R05
+    template_id: E04
+    name: 施工车辆与作业人员
+    variant_index: 2
+    map: Town03_Opt
+    seq_id: 24
+    scene_group: Town03_Opt
+    split: train
+    seed: 26103
+    weather_profile: day_rain_wet
+    traffic_level: high_traffic
+    vehicle_mix_profile: target_visibility_priority
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R05-14
+    category: regular
+    family: R05
+    template_id: E04
+    name: 施工车辆与作业人员
+    variant_index: 3
+    map: Town04_Opt
+    seq_id: 76
+    scene_group: Town04_Opt
+    split: train
+    seed: 26104
+    weather_profile: day_overcast
+    traffic_level: high_traffic
+    vehicle_mix_profile: target_visibility_priority
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R05-15
+    category: regular
+    family: R05
+    template_id: E05
+    name: 临时改线与隔离墩
+    variant_index: 1
+    map: Town06_Opt
+    seq_id: 22
+    scene_group: Town06_Opt
+    split: test
+    seed: 26105
+    weather_profile: day_overcast
+    traffic_level: high_traffic
+    vehicle_mix_profile: target_visibility_priority
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R05-16
+    category: regular
+    family: R05
+    template_id: E05
+    name: 临时改线与隔离墩
+    variant_index: 2
+    map: Town03_Opt
+    seq_id: 25
+    scene_group: Town03_Opt
+    split: train
+    seed: 26106
+    weather_profile: night_dry
+    traffic_level: high_traffic
+    vehicle_mix_profile: target_visibility_priority
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R05-17
+    category: regular
+    family: R05
+    template_id: E05
+    name: 临时改线与隔离墩
+    variant_index: 3
+    map: Town04_Opt
+    seq_id: 78
+    scene_group: Town04_Opt
+    split: train
+    seed: 26107
+    weather_profile: day_clear
+    traffic_level: high_traffic
+    vehicle_mix_profile: target_visibility_priority
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R05-18
+    category: regular
+    family: R05
+    template_id: G01
+    name: 路肩故障车辆
+    variant_index: 1
+    map: Town03_Opt
+    seq_id: 26
+    scene_group: Town03_Opt
+    split: train
+    seed: 26108
+    weather_profile: day_clear
+    traffic_level: high_traffic
+    vehicle_mix_profile: target_visibility_priority
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R05-19
+    category: regular
+    family: R05
+    template_id: G01
+    name: 路肩故障车辆
+    variant_index: 2
+    map: Town04_Opt
+    seq_id: 80
+    scene_group: Town04_Opt
+    split: train
+    seed: 26109
+    weather_profile: dawn_dusk
+    traffic_level: high_traffic
+    vehicle_mix_profile: target_visibility_priority
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R05-20
+    category: regular
+    family: R05
+    template_id: G01
+    name: 路肩故障车辆
+    variant_index: 3
+    map: Town04_Opt
+    seq_id: 81
+    scene_group: Town04_Opt
+    split: train
+    seed: 26110
+    weather_profile: night_dry
+    traffic_level: high_traffic
+    vehicle_mix_profile: target_visibility_priority
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R06-01
+    category: regular
+    family: R06
+    template_id: A04
+    name: 邻道大车持续遮挡
+    variant_index: 1
+    map: Town04_Opt
+    seq_id: 82
+    scene_group: Town04_Opt
+    split: train
+    seed: 26111
+    weather_profile: night_rain_wet
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_enhanced
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R06-02
+    category: regular
+    family: R06
+    template_id: A04
+    name: 邻道大车持续遮挡
+    variant_index: 2
+    map: Town04_Opt
+    seq_id: 83
+    scene_group: Town04_Opt
+    split: train
+    seed: 26112
+    weather_profile: night_dry
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_enhanced
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R06-03
+    category: regular
+    family: R06
+    template_id: A04
+    name: 邻道大车持续遮挡
+    variant_index: 3
+    map: Town03_Opt
+    seq_id: 27
+    scene_group: Town03_Opt
+    split: train
+    seed: 26113
+    weather_profile: day_overcast
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_enhanced
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R06-04
+    category: regular
+    family: R06
+    template_id: A04
+    name: 邻道大车持续遮挡
+    variant_index: 4
+    map: Town06_Opt
+    seq_id: 23
+    scene_group: Town06_Opt
+    split: test
+    seed: 26114
+    weather_profile: night_dry
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_enhanced
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R06-05
+    category: regular
+    family: R06
+    template_id: A04
+    name: 邻道大车持续遮挡
+    variant_index: 5
+    map: Town04_Opt
+    seq_id: 85
+    scene_group: Town04_Opt
+    split: train
+    seed: 26115
+    weather_profile: night_dry
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_enhanced
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R06-06
+    category: regular
+    family: R06
+    template_id: A04
+    name: 邻道大车持续遮挡
+    variant_index: 6
+    map: Town04_Opt
+    seq_id: 86
+    scene_group: Town04_Opt
+    split: train
+    seed: 26116
+    weather_profile: dawn_dusk
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_enhanced
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R06-07
+    category: regular
+    family: R06
+    template_id: N01
+    name: 前角低矮侧方障碍
+    variant_index: 1
+    map: Town03_Opt
+    seq_id: 28
+    scene_group: Town03_Opt
+    split: train
+    seed: 26117
+    weather_profile: day_clear
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_enhanced
+    execution: {handler: null, reason: dedicated Scania scene setup and route needed}
+  - scene_id: HR-R06-08
+    category: regular
+    family: R06
+    template_id: N01
+    name: 前角低矮侧方障碍
+    variant_index: 2
+    map: Town05_Opt
+    seq_id: 5
+    scene_group: Town05_Opt
+    split: val
+    seed: 26118
+    weather_profile: day_clear
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_enhanced
+    execution: {handler: null, reason: dedicated Scania scene setup and route needed}
+  - scene_id: HR-R06-09
+    category: regular
+    family: R06
+    template_id: N01
+    name: 前角低矮侧方障碍
+    variant_index: 3
+    map: Town05_Opt
+    seq_id: 16
+    scene_group: Town05_Opt
+    split: val
+    seed: 26119
+    weather_profile: day_fog
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_enhanced
+    execution: {handler: null, reason: dedicated Scania scene setup and route needed}
+  - scene_id: HR-R06-10
+    category: regular
+    family: R06
+    template_id: N01
+    name: 前角低矮侧方障碍
+    variant_index: 4
+    map: Town04_Opt
+    seq_id: 89
+    scene_group: Town04_Opt
+    split: train
+    seed: 26120
+    weather_profile: day_clear
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_enhanced
+    execution: {handler: null, reason: dedicated Scania scene setup and route needed}
+  - scene_id: HR-R06-11
+    category: regular
+    family: R06
+    template_id: N01
+    name: 前角低矮侧方障碍
+    variant_index: 5
+    map: Town06_Opt
+    seq_id: 24
+    scene_group: Town06_Opt
+    split: test
+    seed: 26121
+    weather_profile: day_overcast
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_enhanced
+    execution: {handler: null, reason: dedicated Scania scene setup and route needed}
+  - scene_id: HR-R06-12
+    category: regular
+    family: R06
+    template_id: N02
+    name: 贴侧伴行目标
+    variant_index: 1
+    map: Town03_Opt
+    seq_id: 29
+    scene_group: Town03_Opt
+    split: train
+    seed: 26122
+    weather_profile: day_overcast
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_enhanced
+    execution: {handler: null, reason: dedicated Scania scene setup and route needed}
+  - scene_id: HR-R06-13
+    category: regular
+    family: R06
+    template_id: N02
+    name: 贴侧伴行目标
+    variant_index: 2
+    map: Town04_Opt
+    seq_id: 91
+    scene_group: Town04_Opt
+    split: train
+    seed: 26123
+    weather_profile: day_clear
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_enhanced
+    execution: {handler: null, reason: dedicated Scania scene setup and route needed}
+  - scene_id: HR-R06-14
+    category: regular
+    family: R06
+    template_id: N02
+    name: 贴侧伴行目标
+    variant_index: 3
+    map: Town04_Opt
+    seq_id: 92
+    scene_group: Town04_Opt
+    split: train
+    seed: 26124
+    weather_profile: day_rain_wet
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_enhanced
+    execution: {handler: null, reason: dedicated Scania scene setup and route needed}
+  - scene_id: HR-R06-15
+    category: regular
+    family: R06
+    template_id: N02
+    name: 贴侧伴行目标
+    variant_index: 4
+    map: Town04_Opt
+    seq_id: 93
+    scene_group: Town04_Opt
+    split: train
+    seed: 26125
+    weather_profile: day_overcast
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_enhanced
+    execution: {handler: null, reason: dedicated Scania scene setup and route needed}
+  - scene_id: HR-R06-16
+    category: regular
+    family: R06
+    template_id: N02
+    name: 贴侧伴行目标
+    variant_index: 5
+    map: Town05_Opt
+    seq_id: 6
+    scene_group: Town05_Opt
+    split: val
+    seed: 26126
+    weather_profile: day_rain_wet
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_enhanced
+    execution: {handler: null, reason: dedicated Scania scene setup and route needed}
+  - scene_id: HR-R06-17
+    category: regular
+    family: R06
+    template_id: N03
+    name: 挂车侧后方接近
+    variant_index: 1
+    map: Town03_Opt
+    seq_id: 30
+    scene_group: Town03_Opt
+    split: train
+    seed: 26127
+    weather_profile: dawn_dusk
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_enhanced
+    execution: {handler: null, reason: dedicated Scania scene setup and route needed}
+  - scene_id: HR-R06-18
+    category: regular
+    family: R06
+    template_id: N03
+    name: 挂车侧后方接近
+    variant_index: 2
+    map: Town06_Opt
+    seq_id: 25
+    scene_group: Town06_Opt
+    split: test
+    seed: 26128
+    weather_profile: day_rain_wet
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_enhanced
+    execution: {handler: null, reason: dedicated Scania scene setup and route needed}
+  - scene_id: HR-R06-19
+    category: regular
+    family: R06
+    template_id: N03
+    name: 挂车侧后方接近
+    variant_index: 3
+    map: Town04_Opt
+    seq_id: 95
+    scene_group: Town04_Opt
+    split: train
+    seed: 26129
+    weather_profile: day_clear
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_enhanced
+    execution: {handler: null, reason: dedicated Scania scene setup and route needed}
+  - scene_id: HR-R06-20
+    category: regular
+    family: R06
+    template_id: N03
+    name: 挂车侧后方接近
+    variant_index: 4
+    map: Town04_Opt
+    seq_id: 96
+    scene_group: Town04_Opt
+    split: train
+    seed: 26130
+    weather_profile: day_clear
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_enhanced
+    execution: {handler: null, reason: dedicated Scania scene setup and route needed}
+  - scene_id: HR-R06-21
+    category: regular
+    family: R06
+    template_id: N04
+    name: 转弯时车身外侧遮挡
+    variant_index: 1
+    map: Town04_Opt
+    seq_id: 97
+    scene_group: Town04_Opt
+    split: train
+    seed: 26131
+    weather_profile: day_clear
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_enhanced
+    execution: {handler: null, reason: dedicated Scania scene setup and route needed}
+  - scene_id: HR-R06-22
+    category: regular
+    family: R06
+    template_id: N04
+    name: 转弯时车身外侧遮挡
+    variant_index: 2
+    map: Town03_Opt
+    seq_id: 31
+    scene_group: Town03_Opt
+    split: train
+    seed: 26132
+    weather_profile: day_clear
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_enhanced
+    execution: {handler: null, reason: dedicated Scania scene setup and route needed}
+  - scene_id: HR-R06-23
+    category: regular
+    family: R06
+    template_id: N04
+    name: 转弯时车身外侧遮挡
+    variant_index: 3
+    map: Town03_Opt
+    seq_id: 32
+    scene_group: Town03_Opt
+    split: train
+    seed: 26133
+    weather_profile: day_overcast
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_enhanced
+    execution: {handler: null, reason: dedicated Scania scene setup and route needed}
+  - scene_id: HR-R06-24
+    category: regular
+    family: R06
+    template_id: N04
+    name: 转弯时车身外侧遮挡
+    variant_index: 4
+    map: Town06_Opt
+    seq_id: 26
+    scene_group: Town06_Opt
+    split: test
+    seed: 26134
+    weather_profile: dawn_dusk
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_enhanced
+    execution: {handler: null, reason: dedicated Scania scene setup and route needed}
+  - scene_id: HR-R07-01
+    category: regular
+    family: R07
+    template_id: F01
+    name: 坡顶后道路显露
+    variant_index: 1
+    map: Town05_Opt
+    seq_id: 17
+    scene_group: Town05_Opt
+    split: val
+    seed: 26135
+    weather_profile: day_clear
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_general
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R07-02
+    category: regular
+    family: R07
+    template_id: F01
+    name: 坡顶后道路显露
+    variant_index: 2
+    map: Town04_Opt
+    seq_id: 101
+    scene_group: Town04_Opt
+    split: train
+    seed: 26136
+    weather_profile: day_clear
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_general
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R07-03
+    category: regular
+    family: R07
+    template_id: F01
+    name: 坡顶后道路显露
+    variant_index: 3
+    map: Town07_Opt
+    seq_id: 0
+    scene_group: Town07_Opt
+    split: test
+    seed: 26137
+    weather_profile: dawn_dusk
+    traffic_level: high_traffic
+    vehicle_mix_profile: map_restricted_light_freight
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R07-04
+    category: regular
+    family: R07
+    template_id: F02
+    name: 下坡接弯道
+    variant_index: 1
+    map: Town04_Opt
+    seq_id: 102
+    scene_group: Town04_Opt
+    split: train
+    seed: 26138
+    weather_profile: day_overcast
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_general
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R07-05
+    category: regular
+    family: R07
+    template_id: F02
+    name: 下坡接弯道
+    variant_index: 2
+    map: Town04_Opt
+    seq_id: 103
+    scene_group: Town04_Opt
+    split: train
+    seed: 26139
+    weather_profile: day_rain_wet
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_general
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R07-06
+    category: regular
+    family: R07
+    template_id: F02
+    name: 下坡接弯道
+    variant_index: 3
+    map: Town07_Opt
+    seq_id: 1
+    scene_group: Town07_Opt
+    split: test
+    seed: 26140
+    weather_profile: day_overcast
+    traffic_level: high_traffic
+    vehicle_mix_profile: map_restricted_light_freight
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R07-07
+    category: regular
+    family: R07
+    template_id: F03
+    name: 隧道入口
+    variant_index: 1
+    map: Town03_Opt
+    seq_id: 0
+    scene_group: Town03_Opt
+    split: train
+    seed: 26141
+    weather_profile: day_fog
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_general
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R07-08
+    category: regular
+    family: R07
+    template_id: F03
+    name: 隧道入口
+    variant_index: 2
+    map: Town03_Opt
+    seq_id: 1
+    scene_group: Town03_Opt
+    split: train
+    seed: 26142
+    weather_profile: day_clear
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_general
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R07-09
+    category: regular
+    family: R07
+    template_id: F03
+    name: 隧道入口
+    variant_index: 3
+    map: Town03_Opt
+    seq_id: 2
+    scene_group: Town03_Opt
+    split: train
+    seed: 26143
+    weather_profile: night_dry
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_general
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R07-10
+    category: regular
+    family: R07
+    template_id: F04
+    name: 隧道出口
+    variant_index: 1
+    map: Town03_Opt
+    seq_id: 3
+    scene_group: Town03_Opt
+    split: train
+    seed: 26144
+    weather_profile: day_overcast
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_general
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R07-11
+    category: regular
+    family: R07
+    template_id: F04
+    name: 隧道出口
+    variant_index: 2
+    map: Town03_Opt
+    seq_id: 4
+    scene_group: Town03_Opt
+    split: train
+    seed: 26145
+    weather_profile: night_dry
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_general
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R07-12
+    category: regular
+    family: R07
+    template_id: F04
+    name: 隧道出口
+    variant_index: 3
+    map: Town03_Opt
+    seq_id: 5
+    scene_group: Town03_Opt
+    split: train
+    seed: 26146
+    weather_profile: night_rain_wet
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_general
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R07-13
+    category: regular
+    family: R07
+    template_id: F05
+    name: 桥下与连续阴影
+    variant_index: 1
+    map: Town05_Opt
+    seq_id: 18
+    scene_group: Town05_Opt
+    split: val
+    seed: 26147
+    weather_profile: dawn_dusk
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_general
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R07-14
+    category: regular
+    family: R07
+    template_id: F05
+    name: 桥下与连续阴影
+    variant_index: 2
+    map: Town04_Opt
+    seq_id: 105
+    scene_group: Town04_Opt
+    split: train
+    seed: 26148
+    weather_profile: day_clear
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_general
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R08-01
+    category: regular
+    family: R08
+    template_id: H01
+    name: 收费站入口
+    variant_index: 1
+    map: Town04_Opt
+    seq_id: 106
+    scene_group: Town04_Opt
+    split: train
+    seed: 26149
+    weather_profile: night_rain_wet
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_enhanced
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R08-02
+    category: regular
+    family: R08
+    template_id: H01
+    name: 收费站入口
+    variant_index: 2
+    map: Town04_Opt
+    seq_id: 107
+    scene_group: Town04_Opt
+    split: train
+    seed: 26150
+    weather_profile: night_dry
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_enhanced
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R08-03
+    category: regular
+    family: R08
+    template_id: H02
+    name: 收费站出口
+    variant_index: 1
+    map: Town04_Opt
+    seq_id: 108
+    scene_group: Town04_Opt
+    split: train
+    seed: 26151
+    weather_profile: day_clear
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_enhanced
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R08-04
+    category: regular
+    family: R08
+    template_id: H02
+    name: 收费站出口
+    variant_index: 2
+    map: Town06_Opt
+    seq_id: 27
+    scene_group: Town06_Opt
+    split: test
+    seed: 26152
+    weather_profile: day_clear
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_enhanced
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R08-05
+    category: regular
+    family: R08
+    template_id: H03
+    name: 服务区进入
+    variant_index: 1
+    map: Town04_Opt
+    seq_id: 109
+    scene_group: Town04_Opt
+    split: train
+    seed: 26153
+    weather_profile: day_fog
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_enhanced
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R08-06
+    category: regular
+    family: R08
+    template_id: H03
+    name: 服务区进入
+    variant_index: 2
+    map: Town04_Opt
+    seq_id: 110
+    scene_group: Town04_Opt
+    split: train
+    seed: 26154
+    weather_profile: day_overcast
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_enhanced
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R08-07
+    category: regular
+    family: R08
+    template_id: H04
+    name: 服务区出口
+    variant_index: 1
+    map: Town06_Opt
+    seq_id: 28
+    scene_group: Town06_Opt
+    split: test
+    seed: 26155
+    weather_profile: dawn_dusk
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_enhanced
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R08-08
+    category: regular
+    family: R08
+    template_id: H04
+    name: 服务区出口
+    variant_index: 2
+    map: Town04_Opt
+    seq_id: 111
+    scene_group: Town04_Opt
+    split: train
+    seed: 26156
+    weather_profile: day_clear
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_enhanced
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R08-09
+    category: regular
+    family: R08
+    template_id: H05
+    name: 连接路窄弯
+    variant_index: 1
+    map: Town03_Opt
+    seq_id: 33
+    scene_group: Town03_Opt
+    split: train
+    seed: 26157
+    weather_profile: day_overcast
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_enhanced
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R08-10
+    category: regular
+    family: R08
+    template_id: H05
+    name: 连接路窄弯
+    variant_index: 2
+    map: Town03_Opt
+    seq_id: 34
+    scene_group: Town03_Opt
+    split: train
+    seed: 26158
+    weather_profile: day_rain_wet
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_enhanced
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-R08-11
+    category: regular
+    family: R08
+    template_id: N05
+    name: 物流园接驳通道
+    variant_index: 1
+    map: Town04_Opt
+    seq_id: 114
+    scene_group: Town04_Opt
+    split: train
+    seed: 26159
+    weather_profile: night_dry
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_enhanced
+    execution: {handler: null, reason: dedicated Scania scene setup and route needed}
+  - scene_id: HR-R08-12
+    category: regular
+    family: R08
+    template_id: N05
+    name: 物流园接驳通道
+    variant_index: 2
+    map: Town05_Opt
+    seq_id: 7
+    scene_group: Town05_Opt
+    split: val
+    seed: 26160
+    weather_profile: dawn_dusk
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_enhanced
+    execution: {handler: null, reason: dedicated Scania scene setup and route needed}
+  - scene_id: HR-L01-01
+    category: longtail
+    family: L01
+    template_id: G03
+    name: 遮挡后出现静止障碍
+    variant_index: 1
+    map: Town03_Opt
+    seq_id: 35
+    scene_group: Town03_Opt
+    split: train
+    seed: 26161
+    weather_profile: night_rain_wet
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_enhanced
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-L01-02
+    category: longtail
+    family: L01
+    template_id: G03
+    name: 遮挡后出现静止障碍
+    variant_index: 2
+    map: Town04_Opt
+    seq_id: 116
+    scene_group: Town04_Opt
+    split: train
+    seed: 26162
+    weather_profile: day_clear
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_enhanced
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-L01-03
+    category: longtail
+    family: L01
+    template_id: G03
+    name: 遮挡后出现静止障碍
+    variant_index: 3
+    map: Town06_Opt
+    seq_id: 29
+    scene_group: Town06_Opt
+    split: test
+    seed: 26163
+    weather_profile: day_rain_wet
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_enhanced
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-L01-04
+    category: longtail
+    family: L01
+    template_id: G03
+    name: 遮挡后出现静止障碍
+    variant_index: 4
+    map: Town03_Opt
+    seq_id: 36
+    scene_group: Town03_Opt
+    split: train
+    seed: 26164
+    weather_profile: day_fog
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_enhanced
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-L01-05
+    category: longtail
+    family: L01
+    template_id: G03
+    name: 遮挡后出现静止障碍
+    variant_index: 5
+    map: Town05_Opt
+    seq_id: 8
+    scene_group: Town05_Opt
+    split: val
+    seed: 26165
+    weather_profile: night_dry
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_enhanced
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-L01-06
+    category: longtail
+    family: L01
+    template_id: G03
+    name: 遮挡后出现静止障碍
+    variant_index: 6
+    map: Town04_Opt
+    seq_id: 118
+    scene_group: Town04_Opt
+    split: train
+    seed: 26166
+    weather_profile: day_overcast
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_enhanced
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-L01-07
+    category: longtail
+    family: L01
+    template_id: G03
+    name: 遮挡后出现静止障碍
+    variant_index: 7
+    map: Town06_Opt
+    seq_id: 30
+    scene_group: Town06_Opt
+    split: test
+    seed: 26167
+    weather_profile: dawn_dusk
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_enhanced
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-L01-08
+    category: longtail
+    family: L01
+    template_id: G03
+    name: 遮挡后出现静止障碍
+    variant_index: 8
+    map: Town04_Opt
+    seq_id: 119
+    scene_group: Town04_Opt
+    split: train
+    seed: 26168
+    weather_profile: day_clear
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_enhanced
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-L02-01
+    category: longtail
+    family: L02
+    template_id: L07
+    name: 停靠货车后显露的行人
+    variant_index: 1
+    map: Town03_Opt
+    seq_id: 37
+    scene_group: Town03_Opt
+    split: train
+    seed: 26169
+    weather_profile: night_dry
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_enhanced
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-L02-02
+    category: longtail
+    family: L02
+    template_id: L07
+    name: 停靠货车后显露的行人
+    variant_index: 2
+    map: Town04_Opt
+    seq_id: 121
+    scene_group: Town04_Opt
+    split: train
+    seed: 26170
+    weather_profile: day_clear
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_enhanced
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-L02-03
+    category: longtail
+    family: L02
+    template_id: L07
+    name: 停靠货车后显露的行人
+    variant_index: 3
+    map: Town05_Opt
+    seq_id: 9
+    scene_group: Town05_Opt
+    split: val
+    seed: 26171
+    weather_profile: dawn_dusk
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_enhanced
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-L02-04
+    category: longtail
+    family: L02
+    template_id: L07
+    name: 停靠货车后显露的行人
+    variant_index: 4
+    map: Town04_Opt
+    seq_id: 122
+    scene_group: Town04_Opt
+    split: train
+    seed: 26172
+    weather_profile: day_rain_wet
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_enhanced
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-L02-05
+    category: longtail
+    family: L02
+    template_id: L07
+    name: 停靠货车后显露的行人
+    variant_index: 5
+    map: Town03_Opt
+    seq_id: 38
+    scene_group: Town03_Opt
+    split: train
+    seed: 26173
+    weather_profile: day_overcast
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_enhanced
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-L02-06
+    category: longtail
+    family: L02
+    template_id: L07
+    name: 停靠货车后显露的行人
+    variant_index: 6
+    map: Town06_Opt
+    seq_id: 31
+    scene_group: Town06_Opt
+    split: test
+    seed: 26174
+    weather_profile: day_clear
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_enhanced
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-L03-01
+    category: longtail
+    family: L03
+    template_id: L03
+    name: 异形掉落载荷
+    variant_index: 1
+    map: Town04_Opt
+    seq_id: 124
+    scene_group: Town04_Opt
+    split: train
+    seed: 26175
+    weather_profile: day_overcast
+    traffic_level: high_traffic
+    vehicle_mix_profile: target_visibility_priority
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-L03-02
+    category: longtail
+    family: L03
+    template_id: L03
+    name: 异形掉落载荷
+    variant_index: 2
+    map: Town06_Opt
+    seq_id: 32
+    scene_group: Town06_Opt
+    split: test
+    seed: 26176
+    weather_profile: night_dry
+    traffic_level: high_traffic
+    vehicle_mix_profile: target_visibility_priority
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-L03-03
+    category: longtail
+    family: L03
+    template_id: L03
+    name: 异形掉落载荷
+    variant_index: 3
+    map: Town03_Opt
+    seq_id: 39
+    scene_group: Town03_Opt
+    split: train
+    seed: 26177
+    weather_profile: day_rain_wet
+    traffic_level: high_traffic
+    vehicle_mix_profile: target_visibility_priority
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-L03-04
+    category: longtail
+    family: L03
+    template_id: L03
+    name: 异形掉落载荷
+    variant_index: 4
+    map: Town05_Opt
+    seq_id: 10
+    scene_group: Town05_Opt
+    split: val
+    seed: 26178
+    weather_profile: day_fog
+    traffic_level: high_traffic
+    vehicle_mix_profile: target_visibility_priority
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-L03-05
+    category: longtail
+    family: L03
+    template_id: L03
+    name: 异形掉落载荷
+    variant_index: 5
+    map: Town04_Opt
+    seq_id: 126
+    scene_group: Town04_Opt
+    split: train
+    seed: 26179
+    weather_profile: dawn_dusk
+    traffic_level: high_traffic
+    vehicle_mix_profile: target_visibility_priority
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-L03-06
+    category: longtail
+    family: L03
+    template_id: L03
+    name: 异形掉落载荷
+    variant_index: 6
+    map: Town04_Opt
+    seq_id: 127
+    scene_group: Town04_Opt
+    split: train
+    seed: 26180
+    weather_profile: day_clear
+    traffic_level: high_traffic
+    vehicle_mix_profile: target_visibility_priority
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-L04-01
+    category: longtail
+    family: L04
+    template_id: L01
+    name: 消防车占道
+    variant_index: 1
+    map: Town04_Opt
+    seq_id: 128
+    scene_group: Town04_Opt
+    split: train
+    seed: 26181
+    weather_profile: night_dry
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_general
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-L04-02
+    category: longtail
+    family: L04
+    template_id: L01
+    name: 消防车占道
+    variant_index: 2
+    map: Town06_Opt
+    seq_id: 33
+    scene_group: Town06_Opt
+    split: test
+    seed: 26182
+    weather_profile: day_overcast
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_general
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-L04-03
+    category: longtail
+    family: L04
+    template_id: N06
+    name: 异常布设施工区
+    variant_index: 1
+    map: Town03_Opt
+    seq_id: 40
+    scene_group: Town03_Opt
+    split: train
+    seed: 26183
+    weather_profile: day_clear
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_general
+    execution: {handler: null, reason: dedicated Scania scene setup and route needed}
+  - scene_id: HR-L04-04
+    category: longtail
+    family: L04
+    template_id: N06
+    name: 异常布设施工区
+    variant_index: 2
+    map: Town05_Opt
+    seq_id: 11
+    scene_group: Town05_Opt
+    split: val
+    seed: 26184
+    weather_profile: day_overcast
+    traffic_level: high_traffic
+    vehicle_mix_profile: logistics_general
+    execution: {handler: null, reason: dedicated Scania scene setup and route needed}
+  - scene_id: HR-L05-01
+    category: longtail
+    family: L05
+    template_id: L06
+    name: 相似图案与真实障碍物
+    variant_index: 1
+    map: Town04_Opt
+    seq_id: 130
+    scene_group: Town04_Opt
+    split: train
+    seed: 26185
+    weather_profile: dawn_dusk
+    traffic_level: high_traffic
+    vehicle_mix_profile: target_visibility_priority
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-L05-02
+    category: longtail
+    family: L05
+    template_id: L06
+    name: 相似图案与真实障碍物
+    variant_index: 2
+    map: Town06_Opt
+    seq_id: 34
+    scene_group: Town06_Opt
+    split: test
+    seed: 26186
+    weather_profile: day_clear
+    traffic_level: high_traffic
+    vehicle_mix_profile: target_visibility_priority
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-L05-03
+    category: longtail
+    family: L05
+    template_id: L02
+    name: 施工设施位于通行边界之外
+    variant_index: 1
+    map: Town05_Opt
+    seq_id: 12
+    scene_group: Town05_Opt
+    split: val
+    seed: 26187
+    weather_profile: day_clear
+    traffic_level: high_traffic
+    vehicle_mix_profile: target_visibility_priority
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
+  - scene_id: HR-L05-04
+    category: longtail
+    family: L05
+    template_id: L02
+    name: 施工设施位于通行边界之外
+    variant_index: 2
+    map: Town03_Opt
+    seq_id: 41
+    scene_group: Town03_Opt
+    split: train
+    seed: 26188
+    weather_profile: day_overcast
+    traffic_level: high_traffic
+    vehicle_mix_profile: target_visibility_priority
+    execution: {handler: null, reason: 'native Scania route, scenario setup and validation not bound'}
